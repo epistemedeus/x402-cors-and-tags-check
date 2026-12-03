@@ -1,12 +1,22 @@
 # x402 CORS and tags check
 
-Zero-dependency MIT GitHub Action and CLI. It sends an unpaid GET (and, by default, OPTIONS) and reads an OpenAPI document. It fails when any of these is true:
+Version 0.2.0. Zero-dependency MIT GitHub Action and CLI. Research method for the browser check: x-twitter-agentic-research v1.7. It sends an unpaid GET (and, by default, OPTIONS) and reads an OpenAPI document. Every probe sends `X-Pilot-QA: 1`. These are QA probes and should be excluded from adoption and revenue reporting. The CLI does not send a wallet, a signature, a payment header, or telemetry.
+
+It fails when any of these is true:
 
 1. `Access-Control-Expose-Headers` does not name `PAYMENT-REQUIRED` and `PAYMENT-RESPONSE`. Commons unit `ku_e31c883cc12e7fd084197e86774fed0e`.
 2. `resource.tags` on the decoded `PAYMENT-REQUIRED` object has more than 5 entries, or a tag is empty, not printable ASCII (U+0020 to U+007E), longer than 32 characters, or repeated under case-insensitive comparison.
 3. The `PAYMENT-REQUIRED` header value is larger than 8,190 bytes, or the reconstructed line `PAYMENT-REQUIRED: <value>\r\n` is larger than 8,190 bytes.
+4. `browser_readable_402` is false on an HTTP 402. The safe budget adds a warning, not an error, when the value or the reconstructed line is above 6,500 bytes and at or under 8,190 bytes.
 
-A wildcard `*` does not pass check 1. The HTTP transport says `*` does not cover those headers on a credentialed request.
+`browser_readable_402` is the conjunction of these predicates:
+
+- `curl_visible_bazaar_header`: HTTP 402 and the `PAYMENT-REQUIRED` header decodes to an object whose `extensions.bazaar.info` and `extensions.bazaar.schema` are both objects. A JSON body is not an input.
+- `browser_exposable_bazaar_header`: `Access-Control-Expose-Headers` explicitly names `PAYMENT-REQUIRED`. A value of `*` fails. Fetch exposes every response header when that list contains `*` and credentials mode is not `include`. When credentials mode is `include`, `*` is a literal header name and does not expose `PAYMENT-REQUIRED`. https://fetch.spec.whatwg.org/#cors-protocol
+- `Access-Control-Allow-Origin` is `*` or the probe origin, on the 402 and on a 2xx OPTIONS response.
+- OPTIONS `Access-Control-Allow-Headers` includes `payment-signature`, and `Access-Control-Allow-Methods` includes `GET`. A methods value of `*` does not count as `GET`.
+
+A wildcard `*` does not pass check 1. The HTTP transport says `*` does not cover those headers on a credentialed request. Naming `PAYMENT-REQUIRED` explicitly still passes `browser_exposable_bazaar_header` when `*` is also present.
 
 Official sources:
 
@@ -15,11 +25,11 @@ Official sources:
 - Header size: https://github.com/x402-foundation/x402/issues/3803
 - CORS spec issue and pull request: https://github.com/x402-foundation/x402/issues/3808 and https://github.com/x402-foundation/x402/pull/3809
 
-Check 3 measures bytes in this process. It does not execute aiohttp. Issue 3803 documents that aiohttp fails a header line over 8,190 bytes. The reconstructed line adds the 18-byte prefix `PAYMENT-REQUIRED: ` and a CRLF. A value of 8,170 bytes is a 8,190 byte line and passes. A value of 8,171 bytes fails the line check.
+Check 3 measures bytes in this process. It does not execute aiohttp. Issue 3803 documents that aiohttp fails a header line over 8,190 bytes. The reconstructed line adds the 18-byte prefix `PAYMENT-REQUIRED: ` and a CRLF. A value of 8,170 bytes is an 8,190 byte line. It passes the hard limit and warns because it is above the 6,500 byte safe budget. A value of 8,171 bytes fails the line check. The same lengths use this budget: 6,500 or fewer passes, 6,501 through 8,190 warns, and above 8,190 fails. `--strict` turns that warning into a failed process.
 
 Fix text is loaded from https://neomorphic.io/commons/units.json. The CORS finding cites `ku_e31c883cc12e7fd084197e86774fed0e`. The header-size finding cites `ku_9bbb376b6e50f81960441e04b9d6b3c2`. If the loaded file has no unit whose text states the 5-tag cap, the tag finding says so and still cites the bazaar extension. This tool does not invent a unit id.
 
-The CLI does not send a wallet, a signature, a payment header, or telemetry. Contact: contact@neomorphic.io.
+Contact: contact@neomorphic.io. This repository packages checker 0.2.0 for the standalone v0.2.0 Action release.
 
 Optional handoff links. This repository does not change those sites:
 
@@ -31,7 +41,7 @@ Optional handoff links. This repository does not change those sites:
 Requires Node.js 22 or newer, the version this repository tests. No npm install. The GitHub-hosted runner must provide `node` on PATH.
 
 ```bash
-node actions/x402-cors-and-tags-check/bin/check.mjs \
+node bin/check.mjs \
   --url https://example.com/your-402 \
   --spec openapi.json \
   --json
@@ -43,6 +53,8 @@ Passing examples and failing examples live in `examples/openapi-pass.json` and `
 
 ## GitHub Action
 
+Use this workflow after v0.2.0 is published.
+
 ```yaml
 permissions:
   contents: read
@@ -50,13 +62,14 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: epistemedeus/x402-data-gateway-skills/actions/x402-cors-and-tags-check@<ref>
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: epistemedeus/x402-cors-and-tags-check@v0.2.0
         with:
           urls: https://example.com/your-402
           specs: openapi.json
 ```
 
-Replace `<ref>` with a commit or tag you have reviewed. A full example is `examples/workflow.yml`. The job log prints the Commons unit id and the fix loaded from units.json.
+Pin the reviewed full commit SHA for reproducible workflows. A full example is `examples/workflow.yml`. The job log prints the Commons unit id and the fix loaded from units.json.
 
 This commit does not publish the action to GitHub Marketplace. The publish steps are at https://docs.github.com/en/actions/how-tos/create-and-publish-actions/publish-in-github-marketplace. A status badge exists only after a workflow file is on the default branch of the repository that runs it. Badge steps: https://docs.github.com/en/actions/how-tos/monitor-workflows/add-a-status-badge.
 

@@ -9,13 +9,13 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: epistemedeus/x402-data-gateway-skills/actions/x402-cors-and-tags-check@<ref>
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: epistemedeus/x402-cors-and-tags-check@v0.2.0
         with:
           urls: https://example.com/your-402
           specs: openapi.json
 
-# Replace <ref> with a commit or tag that contains this action.
+# Use after v0.2.0 is published, or pin a reviewed full commit SHA.
 # This file is an example. It is not a workflow in .github/workflows, and it
 # does not publish a status badge. Badge instructions:
 # https://docs.github.com/en/actions/how-tos/monitor-workflows/add-a-status-badge

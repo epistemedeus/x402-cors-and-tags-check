@@ -1,1 +1,49 @@
-{"contact":"contact@neomorphic.io","upstream_repo":"epistemedeus/x402-data-gateway-skills","upstream_path":"actions/x402-cors-and-tags-check","upstream_sha":"0c310e8d859ba4e35f5c376c1c8a602bedd95b0e","mirror_layout":"upstream directory copied to repository root","publish":false}
+{
+  "contact": "contact@neomorphic.io",
+  "upstream_repo": "epistemedeus/x402-data-gateway-skills",
+  "upstream_path": "actions/x402-cors-and-tags-check",
+  "upstream_sha": "86ccef9e298c99d550a43bff45d978d536c018e8",
+  "upstream_tree": "a61e89a27dfc5a72bdfdaac538ed83b26d8f9e21",
+  "checker_version": "0.2.0",
+  "mirror_release": "v0.2.0",
+  "mirror_layout": "standalone GitHub Action at repository root",
+  "upstream_files_sha256": {
+    "LICENSE": "c9e2795d29bf1008cbd36ac045bd3c77d537438a51d8dda34e158f4e82a6a27c",
+    "README.md": "7cf937f79aae37ace9b76fb386b7385cb5e033b445d4665bdf7b4b38944300ac",
+    "action.yml": "b02844431fdc96e3ef555378894f66db4b08f1dff31fc420e28954fd6b2b4d0e",
+    "bin/check.mjs": "c73852386583bdd373be8361fe2c326a0b624f36b9bc52fd7e9bd9de60f86d53",
+    "examples/openapi-fail.json": "f812e6fb08ebb9736dc9a43ceb9758b3a912cc583ed58d3b0caf9b0cc525c57d",
+    "examples/openapi-pass.json": "d50086133bf642898bd868f16c4fe0e471817a43b73f70a35a2daaa2f5021db0",
+    "examples/workflow.yml": "66b01c178623812d3f7e0d93cfe44d4613ae67d26418d2f2911d707d5349b172",
+    "lib/catalog.mjs": "6558138ea378352b24f061164c2ede5ee70ecf4c589b987eed033e6e162e9f86",
+    "lib/cli.mjs": "7bcafd99add30710afaf9f6a461a215bf9b2e72fd705ec19feeb3cca7ab57c70",
+    "lib/commons-candidate.mjs": "1cf20d9b42f6d94d0069adace85728bcb768b230c5ae60e7b127fc8c8b03948c",
+    "lib/constants.mjs": "2892212ef1ff34c115fa3494c125544174cdae5179b3396f3935e5abd18ea511",
+    "lib/openapi.mjs": "d2627a778e35d13415476e1b1d2de537fa8af2813bba1229c12369b885b6754d",
+    "lib/probe.mjs": "af70a2f6f97e3bd66188d2dc825bb8a733a4aff240a10367642b06722c40bd2b",
+    "lib/rules.mjs": "130b0c012e28e3994da0349d9832b09194adf4c6c1c2a015f277dd446934a332",
+    "lib/units.mjs": "608f938b2ebfe4c580f5cb082d31098fb0c48430087342eee370c20fcb8572e9",
+    "lib/yaml.mjs": "7304e5ae547807dd200772356a35488f0334a5831876089fc2026331c7852edf",
+    "test/browser-readable.test.mjs": "dc88945e40fbd61fe4d4bb33790ca8ae5accf5678fcb0fef4e08a269aa9cbbcb",
+    "test/smoke.mjs": "bd357e88d77ecef09ac3ced64b1b0ebda5a96bc0af44eaa601912fa15a9a7deb"
+  },
+  "packaging_changes": {
+    "README.md": {
+      "sourceSha256": "7cf937f79aae37ace9b76fb386b7385cb5e033b445d4665bdf7b4b38944300ac",
+      "mirrorSha256": "442900336edcf287af8e99a4bccfe13ca8a4cd86ae84f2dc7289b36f9511dc0d"
+    },
+    "examples/workflow.yml": {
+      "sourceSha256": "66b01c178623812d3f7e0d93cfe44d4613ae67d26418d2f2911d707d5349b172",
+      "mirrorSha256": "86701aac04c921cd8bf350d494eea48bdd66e2c14264c4ea07506fb89fd6a4be"
+    },
+    "test/browser-readable.test.mjs": {
+      "sourceSha256": "dc88945e40fbd61fe4d4bb33790ca8ae5accf5678fcb0fef4e08a269aa9cbbcb",
+      "mirrorSha256": "f7c06f57208ae801d826b30ce3229de8393046f84718dfdeb3aa2f266fdcd52f"
+    },
+    "test/smoke.mjs": {
+      "sourceSha256": "bd357e88d77ecef09ac3ced64b1b0ebda5a96bc0af44eaa601912fa15a9a7deb",
+      "mirrorSha256": null
+    }
+  },
+  "publish": false
+}
