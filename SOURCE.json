@@ -1,0 +1,8 @@
+{
+  "contact": "contact@neomorphic.io",
+  "upstream_repo": "epistemedeus/x402-data-gateway-skills",
+  "upstream_path": "actions/x402-cors-and-tags-check",
+  "upstream_sha": "0c310e8d859ba4e35f5c376c1c8a602bedd95b0e",
+  "mirror_layout": "upstream directory copied to repository root",
+  "publish": false
+}
