@@ -1,0 +1,86 @@
+name: Standalone mirror contract
+on:
+  push:
+    branches: [codex/verify-v0.2.0]
+  workflow_call:
+    inputs:
+      commit_sha:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  root-action:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Validate exact reviewed mirror input
+        env:
+          APPROVED: 02b36ff99f1ac1edc73b196e196decabf1ec7025
+          RECEIVED: ${{ inputs.commit_sha || '02b36ff99f1ac1edc73b196e196decabf1ec7025' }}
+        run: |
+          [[ "$RECEIVED" =~ ^[0-9a-f]{40}$ && "$RECEIVED" == "$APPROVED" ]]
+          printf 'EXPECTED_SHA=%s\n' "$RECEIVED" >> "$GITHUB_ENV"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ env.EXPECTED_SHA }}
+          path: root-action
+          persist-credentials: false
+      - name: Verify exact action in the consumer checkout
+        run: |
+          test "$(git -C root-action rev-parse HEAD)" = "$EXPECTED_SHA"
+          test -f root-action/action.yml && test ! -e root-action/action.yaml
+      - name: Positive
+        id: positive
+        uses: ./root-action
+        env:
+          NODE_OPTIONS: --import=${{ github.workspace }}/.github/cors-fetch.mjs
+        with:
+          urls: https://fixture.example/pass
+          units_url: https://fixture.example/units.json
+          origin: https://consumer.example
+          preflight: "true"
+      - name: Refusal
+        id: refusal
+        uses: ./root-action
+        continue-on-error: true
+        env:
+          NODE_OPTIONS: --import=${{ github.workspace }}/.github/cors-fetch.mjs
+        with:
+          urls: https://fixture.example/refuse
+          units_url: https://fixture.example/units.json
+          origin: https://consumer.example
+          preflight: "true"
+      - name: Recovery
+        id: recovery
+        uses: ./root-action
+        env:
+          NODE_OPTIONS: --import=${{ github.workspace }}/.github/cors-fetch.mjs
+        with:
+          urls: https://fixture.example/recover
+          units_url: https://fixture.example/units.json
+          origin: https://consumer.example
+          preflight: "true"
+      - name: Check contract outcomes
+        env:
+          POSITIVE: ${{ steps.positive.outcome }}
+          REFUSAL: ${{ steps.refusal.outcome }}
+          RECOVERY: ${{ steps.recovery.outcome }}
+          GOOD_ERRORS: ${{ steps.positive.outputs.error_count }}
+          BAD_ERRORS: ${{ steps.refusal.outputs.error_count }}
+          RECOVERY_ERRORS: ${{ steps.recovery.outputs.error_count }}
+          POSITIVE_JSON: ${{ steps.positive.outputs.json }}
+          REFUSAL_JSON: ${{ steps.refusal.outputs.json }}
+          RECOVERY_JSON: ${{ steps.recovery.outputs.json }}
+        run: |
+          test "$POSITIVE/$REFUSAL/$RECOVERY" = success/failure/success
+          test "$GOOD_ERRORS/$RECOVERY_ERRORS" = 0/0
+          [[ "$BAD_ERRORS" =~ ^[1-9][0-9]*$ ]]
+          jq -e '([.results[] | select(has("browserReadable")) | .browserReadable.browser_readable_402] | first) == true' <<< "$POSITIVE_JSON"
+          jq -e '([.results[] | select(has("browserReadable")) | .browserReadable.browser_readable_402] | first) == false' <<< "$REFUSAL_JSON"
+          jq -e '([.results[] | select(has("browserReadable")) | .browserReadable.browser_readable_402] | first) == true' <<< "$RECOVERY_JSON"
