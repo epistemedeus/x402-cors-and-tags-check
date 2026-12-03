@@ -27,7 +27,9 @@ jobs:
         with:
           persist-credentials: false
       - name: Save loopback fixture outside the checkout
-        run: cp .github/fixture.py "$RUNNER_TEMP/marketplace-fixture.py"
+        run: |
+          cp .github/fixture.py "$RUNNER_TEMP/marketplace-fixture.py"
+          cp .github/units-fixture.mjs "$RUNNER_TEMP/marketplace-units-fixture.mjs"
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ env.EXPECTED_SHA }}
@@ -47,22 +49,28 @@ jobs:
       - name: Positive
         id: positive
         uses: ./
+        env:
+          NODE_OPTIONS: --import=${{ runner.temp }}/marketplace-units-fixture.mjs
         with:
           specs: examples/openapi-pass.json
-          units_url: ${{ env.FIXTURE_URL }}/units.json
+          units_url: https://fixture.example/units.json
       - name: Refusal
         id: refusal
         uses: ./
         continue-on-error: true
+        env:
+          NODE_OPTIONS: --import=${{ runner.temp }}/marketplace-units-fixture.mjs
         with:
           specs: examples/openapi-fail.json
-          units_url: ${{ env.FIXTURE_URL }}/units.json
+          units_url: https://fixture.example/units.json
       - name: Recovery
         id: recovery
         uses: ./
+        env:
+          NODE_OPTIONS: --import=${{ runner.temp }}/marketplace-units-fixture.mjs
         with:
           specs: examples/openapi-pass.json
-          units_url: ${{ env.FIXTURE_URL }}/units.json
+          units_url: https://fixture.example/units.json
       - name: Check contract outcomes
         env:
           POSITIVE: ${{ steps.positive.outcome }}
